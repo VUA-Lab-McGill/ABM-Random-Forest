@@ -60,6 +60,7 @@ chmod +x ./scripts/submit_testrun.sh
 # makes output directories
 echo "Creating output directories ..."
 mkdir -p "$OUTPUT_DIR"
+rm -rf "$OUTPUT_HOME_DIR"
 mkdir -p "$OUTPUT_HOME_DIR"
 
 # helper to count how many of these jobs are currently queued and/or running
