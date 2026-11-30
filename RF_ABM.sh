@@ -19,7 +19,7 @@ set -euo pipefail
 module load cuda
 
 # -- Settings to edit --
-N_SAMPLES=10              # Total number of RF sample runs (matches Part 1A/1B)
+N_SAMPLES=500              # Total number of RF sample runs (matches Part 1A/1B)
 MAX_CONCURRENT_JOBS=900        # conservative job cap based on cluster's limit of 1000
 POLL_INTERVAL_SECONDS=180       # How often to re-check the job queue while waiting
 ABM_DIR="../IVDBM-ABM/"      # Path to the ABM repo (contains bin/, configFiles/, etc.)
@@ -42,17 +42,20 @@ fi
 
 # copies the ABM executables folder from the ABM directory
 echo "Copying bin/ from $ABM_DIR ..."
+rm -rf ./build/bin
 mkdir -p ./build
 cp -r "$ABM_DIR/build/bin" ./build/bin
 
 # copies the ABM config files folder from the ABM directory
 echo "Copying configFiles/ from $ABM_DIR ..."
+rm -rf ./configFiles
 cp -r "$ABM_DIR/configFiles" ./configFiles
 
 # copies the submit_testrun script(s) from /ABM-drectory/scripts/
 echo "Copying scripts/ from $ABM_DIR ..."
+rm -rf ./scripts
 cp -r "$ABM_DIR/scripts" ./scripts
-chmod +x ./scripts/submit_testrun.sh # make sure it has run permission
+chmod +x ./scripts/submit_testrun.sh
 
 # makes output directories
 echo "Creating output directories ..."
@@ -149,13 +152,6 @@ do
         continue   # jump straight to the next loop iteration
     fi
 
-    # Copy this sample's config into configFiles/, renaming it to
-    # simulation_config.json in the process. The -f flag forces overwrite
-    # of any existing file at that destination path without prompting --
-    # this matters because every iteration writes to the same filename, so
-    # each new sample must cleanly replace the previous one.
-    cp -f "$SAMPLE_JSON" "./configFiles/simulation_config.json"
-
     # Before submitting the next job, check whether we're at/above the
     # concurrent job cap. If so, this call blocks (internally looping and
     # sleeping) until enough previously-submitted jobs have finished to
@@ -170,8 +166,7 @@ do
     # Submit this run as its own job, capturing its printed output (assumed
     # to include Slurm's standard "Submitted batch job <ID>" line) into a
     # variable instead of letting it print straight to the terminal.
-    SUBMIT_OUTPUT="$(./scripts/submit_testrun.sh "$EMAIL" --account rrg-nicoleli --quiet-mail --numticks 200 --time 0-00:45:00)"
-
+    SUBMIT_OUTPUT="$(./scripts/submit_testrun.sh "$EMAIL" --config "$SAMPLE_JSON" --account rrg-nicoleli --cpus 2 --gpus h100_1g.10gb:1 --mem 16000M --quiet-mail --numticks 337 --time 0-00:30:00)"
     # Isolate just the "Submitted batch job <ID>" line (sbatch's standard
     # confirmation message, echoed verbatim by submit_testrun.sh), then pull
     # out only the trailing digits from that specific line.
