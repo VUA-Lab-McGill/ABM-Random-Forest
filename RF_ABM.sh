@@ -101,7 +101,7 @@ process_finished_jobs() {
         fi
 
         job_output_dir="${OUTPUT_DIR}/job_${jobid}"
-        job_csv="${job_output_dir}/Output_Biomarkers.csv"
+        job_csv="${job_output_dir}/Output_Biomarkers0.csv"
 
         if [ -f "$job_csv" ]; then
             # Copy (and rename) this sample's output CSV into output_home/,
