@@ -22,7 +22,13 @@ from sklearn.ensemble import RandomForestRegressor, RandomForestClassifier
 random_seed = 1
 n_trees = 500
 input_file = "input_home_filtered.xlsx" # cleaned/filtered input file
-output_file = "day6.xlsx" # output file for the timepoint to run RF on
+#output_file = "day3.xlsx" # output file for the timepoint to run RF on
+day_files = {
+    "day1": "day1.xlsx",
+    "day2": "day2.xlsx",
+    "day3": "day3.xlsx",
+    "day7": "day7.xlsx",
+}
 model_type = "regression" 
 
 # -----------------------------------------------------------------------
@@ -142,6 +148,37 @@ def run_rf(X, Y, y_name, model_type=model_type,
     print(f"Saved variable importance plot to '{out_path}'.")
  
     return model, importances
+
+def plot_importance_heatmap(importance_by_day, y_name,
+                            out_path=None, normalize_rows=False):
+    """
+    importance_by_day: dict of {day_label: pd.Series of importances indexed by X-label}
+    Rows = days (in dict order), columns = parameters sorted by parameter number.
+    """
+    mat = pd.DataFrame(importance_by_day).T          # rows = days, cols = params
+    mat = mat.reindex(index=list(importance_by_day))  # preserve day order
+
+    # sort columns numerically by the X-number, not lexicographically
+    # ("X10" would otherwise land between "X1" and "X2")
+    mat = mat[sorted(mat.columns, key=lambda c: int(c[1:]))]
+
+    if normalize_rows:
+        mat = mat.div(mat.max(axis=1), axis=0)
+
+    plt.figure(figsize=(max(10, 0.22 * mat.shape[1]), max(3, 0.5 * mat.shape[0])))
+    sns.heatmap(mat, cmap="viridis", cbar_kws={"label": "MDI importance"},
+                xticklabels=True, yticklabels=True, linewidths=0.3)
+    plt.xlabel("Parameter")
+    plt.ylabel("Timepoint")
+    plt.title(f"Variable importance over time: {y_name}")
+    plt.xticks(rotation=90, fontsize=7)
+    plt.tight_layout()
+    out_path = out_path or f"importance_heatmap_{y_name}.png"
+    plt.savefig(out_path, dpi=150)
+    plt.close()
+    print(f"Saved importance heatmap to '{out_path}'.")
+
+    return mat
 # %%
 def main():
     # --- Load and clean inputs -------------------------------------------
@@ -150,22 +187,33 @@ def main():
     # --- Correlation plot on cleaned data ---------------------------------
     plot_correlation_heatmap(X_clean)
  
-    # --- Load outputs -------------------------------------------------------
-    output = pd.read_excel(output_file, header=None)
- 
-    # --- Collagen (column 7) --------------------------------------
-    Y_coll = output.iloc[:, 6]
-    run_rf(X_clean, Y_coll, "collagen")
- 
-    # --- TGF-B (column 7) -----------------------------------------
-    Y_tgf = output.iloc[:, 5]
-    run_rf(X_clean, Y_tgf, "TGF-B")
- 
-    # --- % Differentiation (column 22) ----------------------------
-    Y_diff = output.iloc[:, 21]
-    print(Y_diff.tolist())
-    print("nunique:", Y_diff.nunique(), "dtype:", Y_diff.dtype)
-    run_rf(X_clean, Y_diff, "pct_differentiation")
+    outcomes = {
+        "collagen":            5,
+        "TGF-B":               4,
+        "pct_differentiation": 19,
+    }
+    
+    # {outcome: {day: importances}}
+    all_importances = {name: {} for name in outcomes}
+
+    for day_label, path in day_files.items():
+        output = pd.read_excel(path, header=None)
+        output = output.iloc[:, 1:]                   # drop sample_num
+        output.columns = range(output.shape[1])
+
+        for y_name, col_idx in outcomes.items():
+            Y = output.iloc[:, col_idx]
+            if Y.nunique() < 2:
+                print(f"Skipping {y_name} at {day_label}: constant outcome.")
+                continue
+            _, importances = run_rf(X_clean, Y, f"{y_name}_{day_label}")
+            all_importances[y_name][day_label] = importances
+
+    for y_name, by_day in all_importances.items():
+        if by_day:
+            plot_importance_heatmap(by_day, y_name)
+        else:
+            print(f"No usable timepoints for {y_name}; no heatmap written.")
  
  
 if __name__ == "__main__":
