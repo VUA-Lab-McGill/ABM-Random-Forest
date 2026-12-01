@@ -17,7 +17,7 @@ import pandas as pd
 from pathlib import Path
 
 # --- Settings to edit -------------------------------------------------
-n_samples = 100
+n_samples = 500
 output_dir = Path("output_home")     # where output_<N>.csv files live
 input_home_file = "input_home.xlsx"          # produced by Part 1A
 filtered_input_file = "input_home_filtered.xlsx"
@@ -31,7 +31,7 @@ TIMEPOINT_ROWS = { # row indices for different timepoints
     "day6": 289 - 1,
     # Uncomment / add more as needed
     # "day5": 241 - 1,
-    # "day7": 337 - 1,
+    "day7": 337 - 1,
     # "day14": 673 - 1,
     # "day28": 1345 - 1,
 }
