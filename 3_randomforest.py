@@ -30,6 +30,7 @@ day_files = {
     "day7": "day7.xlsx",
 }
 model_type = "regression" 
+top_n_plot = 10
 
 # -----------------------------------------------------------------------
 
@@ -136,11 +137,13 @@ def run_rf(X, Y, y_name, model_type=model_type,
     print(f"\nVariable importance for {y_name}:")
     print(importances)
  
-    # Plot, most important at the top
-    plt.figure(figsize=(8, max(4, 0.25 * len(importances))))
-    importances.sort_values().plot(kind="barh")
+    # Plot top N, most important at the top
+    to_plot = importances.head(top_n_plot)
+    
+    plt.figure(figsize=(6, max(4, 0.25 * len(to_plot))))
+    to_plot.sort_values().plot(kind="barh")
     plt.xlabel("Mean decrease in impurity")
-    plt.title(f"Variable importance: {y_name}")
+    plt.title(f"Variable importance (top {len(to_plot)}): {y_name}")
     plt.tight_layout()
     out_path = f"varimp_{y_name}.png"
     plt.savefig(out_path, dpi=150)
@@ -188,9 +191,9 @@ def main():
     plot_correlation_heatmap(X_clean)
  
     outcomes = {
-        "collagen":            5,
+        "aggrecan":            7,
         "TGF-B":               4,
-        "pct_differentiation": 19,
+        "pct_differentiation": 21,
     }
     
     # {outcome: {day: importances}}
