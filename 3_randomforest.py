@@ -141,7 +141,7 @@ def run_rf(X, Y, y_name, model_type=model_type,
     to_plot = importances.head(top_n_plot)
     
     plt.figure(figsize=(6, max(4, 0.25 * len(to_plot))))
-    to_plot.sort_values().plot(kind="barh")
+    to_plot.sort_values().plot(kind="barh", color="#882255")
     plt.xlabel("Mean decrease in impurity")
     plt.title(f"Variable importance (top {len(to_plot)}): {y_name}")
     plt.tight_layout()
