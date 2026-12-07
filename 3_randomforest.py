@@ -4,7 +4,7 @@ Created on Wed Aug 26 13:04:19 2026
 
 @author: mmunip
 
-Random Forest sensitivity analysis for the ABM. 
+Random Forest sensitivity analysis for the ABM.
 
 For each biomarker of interest, fits a Random Forest relating the sampled
 input parameters (X) to that outcome (Y) at a given timepoint.
