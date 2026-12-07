@@ -51,9 +51,23 @@ The following settings can be edited:
 |-------------|---------------------|-------------------------------------------------------------------------------------------------------------------------------------------|
 | random_seed | `1`                 | Random seed for reproducibility                                                                                                           |
 | n_trees     | `500`               | Number of trees to use in Random Forest (n should be large enough to converge, but will take longer for very large n)                     |
-| input_file  | `"input_home.xlsx"` | Cleaned/filtered input file                                                                                                               |
-| output_file | `"day3.xlsx"`       | output file for the timepoint to run RF on                                                                                                |
-| model_type  | `"classification"`  | Model type can be regression or classification - classification treats every value of Y as its own category (equivalent to factor() in R) |
-1. Choose which output you want to run RF on (e.g., collagen, cell type, etc.) For example, if you select `day3.xlsx` in `output_file` and run RF for collagen in `main()`, the results are giving you the significance of each parameter to the amount of collagen in the model at Day 3.
-1. The script produces a variable importance plot, ranking each of the parameters' significance with respect to your biomarker of choice, based on mean decrease in impurity in the Random Forest.
+| input_file  | `"input_home_filtered.xlsx"` | Cleaned/filtered input file                                                                                                               |
+| day_files | `{"day1": "day1.xlsx", ...}`       | Timepoint files to run RF on; keys must match TIMEPOINT_ROWS in Part 2B                                                                                               |
+| model_type  | `"regression"`  | "regression" for continuous outcomes; "classification" treats every value of Y as its own category (equivalent to factor() in R) |
+| top_n_plot | `10` | How many parameters to show in each bar chart |
+1. Choose which days and which output(s) you want to run RF on (e.g., collagen, cell type, etc.) For example, if you select `day1.xlsx` and `day3.xlsx` in `day_files` and select `collagen` in `outcomes` in `main()`, the results are giving you the significance of each parameter to the amount of collagen in the model at Day 1 and 3. Indices of the biomarkers are 0-based NOT including the first column, the sample number
+1. The script runs RF for every outcome × timepoint and makes 3 figures: correlation_heatmap.png (parameter correlations), `varimp_<outcome>_<day>.png` (top 10 parameters by mean decrease in impurity), and `importance_heatmap_<outcome>.png` (importance across timepoints, rows = days)
 
+## Step 4: Create a summary sheet (`4_summary_sheet.py`)
+This script produces rf_results_summary.xlsx with one sheet per timepoint of interest. In each sheet, parameters are ranked by importance for each biological outcome of interest. Each sheet also has a Top 10 block as well as parameters in common for two or three metrics.
+The following settings can be edited:
+| Variable    | Default             | Description                                                                                                                               |
+|-------------|---------------------|-------------------------------------------------------------------------------------------------------------------------------------------|
+| random_seed | `1`                 | Random seed for reproducibility                                                                                                           |
+| n_trees     | `500`               | Number of trees to use in Random Forest (n should be large enough to converge, but will take longer for very large n)                     |
+| model_type  | `"regression"`  | "regression" for continuous outcomes; "classification" treats every value of Y as its own category (equivalent to factor() in R) |
+| input_file  | `"input_home_filtered.xlsx"` | Cleaned/filtered input file                                                                                                               |
+| summary_file | `rf_results_summary.xlsx`       | Timepoint files to run RF on; keys must match TIMEPOINT_ROWS in Part 2B                                                                                               |
+| day_files | `{"day1": "day1.xlsx", ...}`       | Timepoint files to run RF on; keys must match TIMEPOINT_ROWS in Part 2B                                                                                               |
+| outcomes | `{"aggrecan": 6, ...}` | Which outputs you ran RF on and want to rank parameters by in the sheet |
+| top_n | `10` | How many parameters for the Top "N" block in the sheet |

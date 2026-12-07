@@ -22,7 +22,6 @@ from sklearn.ensemble import RandomForestRegressor, RandomForestClassifier
 random_seed = 1
 n_trees = 500
 input_file = "input_home_filtered.xlsx" # cleaned/filtered input file
-#output_file = "day3.xlsx" # output file for the timepoint to run RF on
 day_files = {
     "day1": "day1.xlsx",
     "day2": "day2.xlsx",
@@ -191,9 +190,9 @@ def main():
     plot_correlation_heatmap(X_clean)
 
     outcomes = {
-        "aggrecan":            7,
-        "TGF-B":               4,
-        "pct_differentiation": 21,
+        "aggrecan":            6,
+        "TGF-B":               3,
+        "pct_differentiation": 20,
     }
 
     # {outcome: {day: importances}}

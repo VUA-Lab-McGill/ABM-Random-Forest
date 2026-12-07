@@ -7,8 +7,8 @@ Created on Thu Aug  6 14:03:41 2026
 Part 1A: This script samples parameters to use as ABM input.
 
 For each of the n_par parameters listed in the input file (parameters.xlsx),
-this script generates n_iter random samples according to that parameter's 
-specified distribution type, respecting its hard lower/upper bounds. Parameters
+this script generates n_iter random samples according to that parameter's
+specified distribution type, according to its hard lower/upper bounds. Parameters
 marked 'N' in the "Vary?" column use their mean/default value for every iter
 instead of being randomly sampled.
 
@@ -26,9 +26,9 @@ from scipy.stats import truncnorm
 input_file = "parameters.xlsx"
 sheet_name = "Sheet1"
 output_file = "input_home.xlsx"
-n_iter = 500        # Number of iterations for RF
+n_iter = 500        # Number of iterations for RF / number of samples
 n_par = 67          # Number of parameters
-rng_seed = None        # Set an int here for reproducibility, or leave None
+rng_seed = None     # Set an int here for reproducibility, or leave None
 # -----------------------------------------------------------------------
 
 rng = np.random.default_rng(rng_seed)

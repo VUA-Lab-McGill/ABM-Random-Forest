@@ -33,9 +33,9 @@ day_files = {
 # Outcome metrics: display name -> 0-indexed column in the day file
 # AFTER the sample_num column has been dropped.
 outcomes = {
-    "Collagen": 5,
-    "TGF": 4,
-    "% diff": 19,
+    "aggrecan": 6,
+    "TGF-B": 3,
+    "% diff": 20,
 }
 
 top_n = 10                         # size of the "Top N" block
